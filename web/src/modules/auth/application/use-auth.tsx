@@ -41,9 +41,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const login = async (username: string, password: string) => {
     try {
       const response = await apiClient.post('/api/login', { username, password });
-      const { token, agentId, name, role } = response.data;
+      const { token, user: userData } = response.data;
       
-      const userInfo = { agentId, name, role };
+      const userInfo: User = { 
+        agentId: userData.agentId, 
+        name: userData.name, 
+        role: userData.role,
+        permissions: userData.permissions || []
+      };
       localStorage.setItem('sessionToken', token);
       localStorage.setItem('agentInfo', JSON.stringify(userInfo));
       

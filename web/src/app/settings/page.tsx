@@ -2,18 +2,21 @@
 
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { ProvidersView } from '@/modules/providers/ui/providers-view';
 import { ServicesView } from '@/modules/services/ui/services-view';
 import { 
   Settings, Users, Scissors, Phone,
-  ChevronRight, CheckCircle2, Calendar
+  ChevronRight, CheckCircle2, Calendar, Shield
 } from 'lucide-react';
 import { cn } from '@/shared/lib/utils';
 
-type Tab = 'phones' | 'providers' | 'services' | 'integrations';
+type Tab = 'phones' | 'services' | 'integrations' | 'roles';
+
+// Componente Lazy para evitar carregar o DndKit na home
+import dynamic from 'next/dynamic';
+const RolesView = dynamic(() => import('@/modules/rbac/ui/roles-view').then(m => m.RolesView), { ssr: false });
 
 export default function SettingsPage() {
-  const [activeTab, setActiveTab] = useState<Tab>('providers');
+  const [activeTab, setActiveTab] = useState<Tab>('roles');
   const [isCalendarConnected, setIsCalendarConnected] = useState(false);
   const searchParams = useSearchParams();
 
@@ -28,7 +31,7 @@ export default function SettingsPage() {
   }, [searchParams]);
 
   const tabs = [
-    { id: 'providers', label: 'Prestadores', icon: Users, description: 'Gerencie sua equipe e agendas' },
+    { id: 'roles', label: 'Perfis e Acessos', icon: Shield, description: 'Controle quem vê o quê' },
     { id: 'services', label: 'Serviços', icon: Scissors, description: 'Catálogo de preços e durações' },
     { id: 'phones', label: 'Telefones', icon: Phone, description: 'Conecte seus números de WhatsApp' },
     { id: 'integrations', label: 'Integrações', icon: Settings, description: 'Google Agenda e outros' },
@@ -81,7 +84,7 @@ export default function SettingsPage() {
         {/* Conteúdo da Tab */}
         <main className="flex-1 min-w-0">
           <div className="animate-in fade-in slide-in-from-right-4 duration-300">
-            {activeTab === 'providers' && <ProvidersView />}
+            {activeTab === 'roles' && <RolesView />}
             {activeTab === 'services' && <ServicesView />}
             {activeTab === 'phones' && (
               <div className="bg-white p-12 rounded-3xl border border-dashed border-gray-200 flex flex-col items-center text-center">
@@ -89,7 +92,7 @@ export default function SettingsPage() {
                   <Phone size={48} />
                 </div>
                 <h3 className="text-xl font-bold text-gray-800">Gestão de Números</h3>
-                <p className="text-gray-500 mt-2 max-w-sm">
+                <p className="text-gray-500 mt-2 max-w-[384px]">
                   Esta funcionalidade está sendo migrada do dashboard legado para o novo sistema.
                 </p>
               </div>

@@ -49,7 +49,7 @@ export function ChatView() {
       <div className="h-full flex flex-col items-center justify-center bg-white rounded-2xl border border-gray-200 shadow-sm p-8 text-center">
         <AlertCircle className="w-16 h-16 text-red-500 mb-4 opacity-20" />
         <h3 className="text-xl font-bold text-gray-800 mb-2">Ops! Algo deu errado</h3>
-        <p className="text-gray-500 max-w-md">{error}</p>
+        <p className="text-gray-500 max-w-[448px]">{error}</p>
         <button 
           onClick={() => window.location.reload()}
           className="mt-6 px-6 py-2 bg-blue-600 text-white rounded-xl font-bold shadow-lg hover:bg-blue-700 transition-all"
@@ -201,7 +201,7 @@ export function ChatView() {
 
             <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-gray-50/50">
               {messages.map((msg, i) => {
-                const isClient = msg.sender === 'client' || msg.sender === 'user';
+                const isClient = (msg.sender as string) === 'client' || msg.sender === 'user';
                 return (
                   <div 
                     key={i}
@@ -231,7 +231,7 @@ export function ChatView() {
                             <p className="text-[10px] opacity-70 italic px-2 pb-1">Anexo de mídia</p>
                           )}
                         </div>
-                      ) : msg.type === 'pdf' ? (
+                      ) : (msg.type as string) === 'pdf' ? (
                         <div className="flex items-center space-x-3 p-2 bg-black/5 rounded-xl">
                           <div className="p-2 bg-red-100 text-red-600 rounded-lg">
                             <Clock size={20} /> {/* Placeholder for PDF icon */}
@@ -249,7 +249,7 @@ export function ChatView() {
                         "text-[10px] mt-1 self-end font-medium opacity-60 px-1",
                         isClient ? "text-gray-400" : "text-blue-100"
                       )}>
-                        {msg.time || (msg as any).timestamp ? new Date((msg as any).timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
+                        {(msg as any).time || (msg as any).timestamp ? new Date((msg as any).time || (msg as any).timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
                       </span>
                     </div>
                   </div>

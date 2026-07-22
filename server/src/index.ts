@@ -13,11 +13,14 @@ import { servicesRoutes } from './routes/services';
 import { calendarRoutes } from './routes/calendar';
 import { flowsRoutes } from './routes/flows';
 import { invoiceRoutes } from './routes/invoice';
+import { rbacRoutes } from './routes/rbac';
+import { tenantsRoutes } from './routes/tenants';
+import { RbacUseCases } from './modules/rbac/application/useCases/RbacUseCases';
 
 declare module '@fastify/jwt' {
   interface FastifyJWT {
-    payload: { sub: string; role: string; tenantId: string };
-    user: { sub: string; role: string; tenantId: string };
+    payload: { sub: string; role: string; tenantId: string; userId: string };
+    user: { sub: string; role: string; tenantId: string; userId: string };
   }
 }
 
@@ -52,6 +55,25 @@ server.decorate('supervisorOnly', async function (request: any, reply: any) {
   }
 });
 
+server.decorate('requirePermission', function (permissionName: string) {
+  return async function (request: any, reply: any) {
+    try {
+      await request.jwtVerify();
+      const tenantId = request.user.tenantId;
+      const userId = request.user.userId;
+      
+      const rbac = new RbacUseCases();
+      const hasPerm = await rbac.hasPermission(tenantId, userId, permissionName);
+      
+      if (!hasPerm) {
+        reply.status(403).send({ message: 'Acesso negado: Permissão insuficiente.' });
+      }
+    } catch (err) {
+      reply.status(401).send({ message: 'Token inválido ou em falta!' });
+    }
+  };
+});
+
 // ── Routes ────────────────────────────────────────────────────────────────────
 server.register(authRoutes, { prefix: '/api' });
 server.register(phonesRoutes, { prefix: '/api' });
@@ -63,6 +85,8 @@ server.register(servicesRoutes, { prefix: '/api' });
 server.register(calendarRoutes, { prefix: '/api' });
 server.register(flowsRoutes, { prefix: '/api' });
 server.register(invoiceRoutes, { prefix: '/api' });
+server.register(rbacRoutes, { prefix: '/api' });
+server.register(tenantsRoutes, { prefix: '/api' });
 server.register(webhookRoutes);
 
 server.get('/', async () => ({ 

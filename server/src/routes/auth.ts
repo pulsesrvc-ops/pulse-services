@@ -2,6 +2,7 @@ import { FastifyInstance } from 'fastify';
 import bcrypt from 'bcryptjs';
 import { supabase } from '../lib/supabase';
 import { config } from '../config';
+import { RbacUseCases } from '../modules/rbac/application/useCases/RbacUseCases';
 
 export async function authRoutes(server: FastifyInstance) {
   server.post('/login', async (request, reply) => {
@@ -27,9 +28,12 @@ export async function authRoutes(server: FastifyInstance) {
     }
 
     const token = server.jwt.sign(
-      { sub: user.agent_id, role: user.role, tenantId: user.tenant_id },
+      { sub: user.agent_id, role: user.role, tenantId: user.tenant_id, userId: user.id },
       { expiresIn: config.jwtExpiry }
     );
+
+    const rbac = new RbacUseCases();
+    const dynamicPermissions = await rbac.getUserPermissionNames(user.tenant_id, user.id);
 
     return reply.send({
       token,
@@ -41,7 +45,7 @@ export async function authRoutes(server: FastifyInstance) {
         username: user.username,
         name: user.name,
         role: user.role,
-        permissions: user.permissions,
+        permissions: dynamicPermissions,
         agentId: user.agent_id,
         tenantId: user.tenant_id,
       },

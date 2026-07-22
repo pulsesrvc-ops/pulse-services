@@ -27,6 +27,8 @@ export interface Provider {
   schedule: WeeklySchedule;
   isActive: boolean;
   photoUrl?: string;
+  rbacRoleId?: string;
+  username?: string;
 }
 
 export interface CreateProviderData {
@@ -35,4 +37,7 @@ export interface CreateProviderData {
   calendarId?: string;
   serviceIds: string[];
   photoUrl?: string;
+  rbacRoleId?: string;
+  username?: string;
+  password?: string;
 }

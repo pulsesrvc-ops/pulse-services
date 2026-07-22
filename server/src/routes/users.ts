@@ -3,20 +3,18 @@ import bcrypt from 'bcryptjs';
 import { supabase } from '../lib/supabase';
 
 export async function usersRoutes(server: FastifyInstance) {
-  // GET /api/users — supervisor only
-  server.get('/users', { preHandler: [(server as any).supervisorOnly] }, async (request, reply) => {
+  server.get('/users', { preHandler: [(server as any).requirePermission('users.view')] }, async (request, reply) => {
     const tenantId = (request.user as any).tenantId;
     const { data, error } = await supabase
       .from('users')
-      .select('id, username, name, role, permissions, agent_id')
+      .select('id, username, name, role, permissions, agent_id, provider_id')
       .eq('tenant_id', tenantId);
 
     if (error) return reply.status(500).send({ message: error.message });
     return reply.send(data);
   });
 
-  // POST /api/users/create
-  server.post('/users/create', { preHandler: [(server as any).supervisorOnly] }, async (request, reply) => {
+  server.post('/users/create', { preHandler: [(server as any).requirePermission('users.create')] }, async (request, reply) => {
     const { username, password, name, role, permissions } = request.body as any;
     const tenantId = (request.user as any).tenantId;
 
@@ -47,8 +45,7 @@ export async function usersRoutes(server: FastifyInstance) {
     return reply.status(201).send({ message: 'Usuário criado' });
   });
 
-  // DELETE /api/users/:userId
-  server.delete('/users/:userId', { preHandler: [(server as any).supervisorOnly] }, async (request, reply) => {
+  server.delete('/users/:userId', { preHandler: [(server as any).requirePermission('users.delete')] }, async (request, reply) => {
     const { userId } = request.params as any;
     const tenantId = (request.user as any).tenantId;
 
