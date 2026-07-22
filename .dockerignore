@@ -1,0 +1,13 @@
+.git
+.gitignore
+.vscode
+.env
+*.md
+k8s-dev/
+Jenkinsfile
+__pycache__/
+**/__pycache__/
+*.pyc
+*.pyo
+*.pyd
+temp_media/

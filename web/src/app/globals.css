@@ -1,0 +1,66 @@
+@import "tailwindcss";
+
+@theme {
+  --background: #f9fafb;
+  --foreground: #111827;
+}
+
+:root {
+  --background: #f9fafb;
+  --foreground: #111827;
+}
+
+body {
+  color: var(--foreground);
+  background: var(--background);
+  font-family: 'Inter', sans-serif;
+}
+
+/* FullCalendar Professional Styling */
+@layer components {
+  .fc {
+    font-size: 0.875rem; /* substituto direto do text-sm para evitar erros de build v4 */
+    --fc-border-color: #f1f5f9;
+    --fc-today-bg-color: #eff6ff;
+  }
+
+  .fc .fc-timegrid-slot {
+    height: 4em !important;
+    border-bottom: 1px solid #f1f5f9 !important;
+  }
+
+  .fc .fc-timegrid-now-indicator-line {
+    border-color: #ef4444 !important;
+    border-width: 2px !important;
+  }
+
+  .fc-event {
+    border: none !important;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05) !important;
+    cursor: pointer !important;
+    transition: all 0.2s !important;
+    padding: 4px 8px !important;
+    border-radius: 6px !important;
+  }
+
+  .fc-event:hover {
+    filter: brightness(0.95);
+  }
+
+  .fc-event:active {
+    transform: scale(0.98);
+  }
+
+  .fc-timegrid-slot-label-cushion {
+    color: #6b7280 !important;
+    font-weight: 500 !important;
+    font-size: 11px !important;
+  }
+}
+
+/* Cores do Domínio */
+.event-green { background-color: #00C48C !important; color: white !important; }
+.event-orange { background-color: #FF9F0A !important; color: white !important; }
+.event-purple { background-color: #7B4397 !important; color: white !important; }
+.event-red { background-color: #FF6B6B !important; color: white !important; }
+.event-blue { background-color: #00B5E2 !important; color: white !important; }
