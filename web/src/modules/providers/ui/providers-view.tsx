@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Cropper from 'react-easy-crop';
 import { useProviders } from '../application/use-providers';
 import { useServices } from '../../services/application/use-services';
@@ -22,6 +22,7 @@ export function ProvidersView() {
   // States for search and filter
   const [searchQuery, setSearchQuery] = useState('');
   const [filterRole, setFilterRole] = useState('Todos');
+  const [rbacRoles, setRbacRoles] = useState<{id: string, name: string}[]>([]);
   
   // Photo upload state
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
@@ -40,8 +41,24 @@ export function ProvidersView() {
     role: '',
     calendarId: 'primary',
     serviceIds: [] as string[],
-    photoUrl: '' as string
+    photoUrl: '' as string,
+    username: '' as string,
+    password: '' as string,
+    rbacRoleId: '' as string
   });
+
+  useEffect(() => {
+    // Busca perfis RBAC disponíveis
+    const token = localStorage.getItem('sessionToken');
+    fetch('http://localhost:3001/api/rbac/roles', {
+      headers: { Authorization: `Bearer ${token}` }
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (Array.isArray(data)) setRbacRoles(data);
+    })
+    .catch(err => console.error('Erro ao buscar roles', err));
+  }, []);
 
   const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -162,7 +179,7 @@ export function ProvidersView() {
       setEditingProviderId(null);
       setPhotoFile(null);
       setPhotoPreview(null);
-      setFormData({ name: '', role: '', calendarId: 'primary', serviceIds: [], photoUrl: '' });
+      setFormData({ name: '', role: '', calendarId: 'primary', serviceIds: [], photoUrl: '', username: '', password: '', rbacRoleId: '' });
     } catch (err: any) {
       alert(err.message);
     } finally {
@@ -176,7 +193,10 @@ export function ProvidersView() {
       role: provider.role,
       calendarId: provider.calendarId || 'primary',
       serviceIds: provider.serviceIds || [],
-      photoUrl: provider.photoUrl || ''
+      photoUrl: provider.photoUrl || '',
+      username: provider.username || '',
+      password: '',
+      rbacRoleId: provider.rbacRoleId || ''
     });
     setPhotoPreview(provider.photoUrl || null);
     setPhotoFile(null);
@@ -188,7 +208,7 @@ export function ProvidersView() {
     return (
       <div className="flex flex-col items-center justify-center h-64">
         <Loader2 className="w-8 h-8 text-blue-600 animate-spin mb-4" />
-        <p className="text-gray-500">Carregando prestadores...</p>
+        <p className="text-gray-500">Carregando usuários...</p>
       </div>
     );
   }
@@ -204,7 +224,7 @@ export function ProvidersView() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between mb-8">
-        <h2 className="text-2xl font-black text-gray-900 tracking-tight">Equipe de Prestadores</h2>
+        <h2 className="text-2xl font-black text-gray-900 tracking-tight">Equipe e Usuários</h2>
         <button 
           onClick={() => {
             setShowAddForm(!showAddForm);
@@ -212,7 +232,7 @@ export function ProvidersView() {
           }}
           className="flex items-center space-x-2 bg-[#1a73e8] text-white px-5 py-2.5 rounded-xl text-sm font-bold hover:bg-blue-700 transition-all shadow-md"
         >
-          <span>{showAddForm ? 'Cancelar' : 'Adicionar Profissional'}</span>
+          <span>{showAddForm ? 'Cancelar' : 'Adicionar Usuário'}</span>
         </button>
       </div>
 
@@ -249,10 +269,10 @@ export function ProvidersView() {
 
       {showAddForm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-          <div className="bg-white w-full max-w-2xl p-6 md:p-8 rounded-3xl shadow-2xl animate-in slide-in-from-bottom-10 fade-in duration-300">
+          <div className="bg-white w-full max-w-[672px] p-6 md:p-8 rounded-3xl shadow-2xl animate-in slide-in-from-bottom-10 fade-in duration-300">
             <div className="flex justify-between items-center mb-6">
               <h3 className="text-lg font-black text-gray-900 tracking-tight">
-                {editingProviderId ? 'Editar Profissional' : 'Novo Profissional'}
+                {editingProviderId ? 'Editar Usuário' : 'Novo Usuário'}
               </h3>
               <button 
                 onClick={() => {
@@ -296,7 +316,7 @@ export function ProvidersView() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div className="space-y-1">
-                  <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">Nome do Profissional</label>
+                  <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">Nome do Usuário / Profissional</label>
                   <input 
                     type="text" required placeholder="Ex: Lucas Barbeiro"
                     className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all outline-none"
@@ -305,15 +325,53 @@ export function ProvidersView() {
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">Especialidade / Cargo</label>
+                  <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">Função / Cargo</label>
                   <input 
-                    type="text" required placeholder="Ex: Barbeiro Master"
+                    type="text" required placeholder="Ex: Recepcionista, Barbeiro Master"
                     className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all outline-none"
                     value={formData.role}
                     onChange={e => setFormData({...formData, role: e.target.value})}
                   />
                 </div>
               </div>
+
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">Perfil de Acesso (Opcional)</label>
+                <select 
+                  className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all outline-none appearance-none"
+                  value={formData.rbacRoleId}
+                  onChange={e => setFormData({...formData, rbacRoleId: e.target.value})}
+                >
+                  <option value="">Nenhum Perfil de Sistema (Apenas visualização para clientes)</option>
+                  {rbacRoles.map(r => (
+                    <option key={r.id} value={r.id}>{r.name}</option>
+                  ))}
+                </select>
+                <p className="text-[10px] text-gray-400 ml-1">Se selecionado, define as permissões caso ele faça login na plataforma.</p>
+              </div>
+
+              {formData.rbacRoleId && (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mt-4 p-4 bg-blue-50/50 rounded-2xl border border-blue-100 animate-in fade-in zoom-in-95">
+                  <div className="space-y-1">
+                    <label className="text-xs font-bold text-gray-700 uppercase tracking-wider ml-1">Nome de Usuário (Login)</label>
+                    <input 
+                      type="text" placeholder="Ex: lucas.barbeiro"
+                      className="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl text-sm focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all outline-none"
+                      value={formData.username}
+                      onChange={e => setFormData({...formData, username: e.target.value})}
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-xs font-bold text-gray-700 uppercase tracking-wider ml-1">Senha de Acesso</label>
+                    <input 
+                      type="password" placeholder={editingProviderId ? "Preencha para alterar" : "Senha forte"}
+                      className="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl text-sm focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all outline-none"
+                      value={formData.password}
+                      onChange={e => setFormData({...formData, password: e.target.value})}
+                    />
+                  </div>
+                </div>
+              )}
 
               <div className="pt-2 border-t border-gray-100">
                 <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1 mb-2 block">Serviços Habilitados</label>
@@ -351,7 +409,7 @@ export function ProvidersView() {
       {/* Image Cropper Modal */}
       {showCropper && tempPhotoUrl && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-md p-4 animate-in fade-in duration-200">
-          <div className="bg-white w-full max-w-lg rounded-3xl overflow-hidden shadow-2xl flex flex-col">
+          <div className="bg-white w-full max-w-[512px] rounded-3xl overflow-hidden shadow-2xl flex flex-col">
             <div className="p-6 border-b border-gray-100 flex justify-between items-center">
               <h3 className="font-bold text-gray-900">Ajustar Posição da Foto</h3>
               <button onClick={() => setShowCropper(false)} className="text-gray-400 hover:text-gray-600">
